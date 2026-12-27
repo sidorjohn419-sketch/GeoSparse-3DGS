@@ -1,0 +1,8 @@
+# B0: Vanilla 3DGS baseline (RGB L1 + D-SSIM only)
+_base_: base.yaml
+method_name: b0_vanilla
+depth_loss_type: none
+lambda_depth: 0.0
+lambda_smooth: 0.0
+lambda_opacity: 0.0
+lambda_aniso: 0.0

@@ -1,0 +1,18 @@
+# Ours (Full): GeoSparse-3DGS with Pearson disparity, edge-aware smooth,
+# cosine depth/smooth annealing, opacity sparsity+entropy, and needle-only anisotropy penalty.
+_base_: base.yaml
+method_name: ours_full
+depth_loss_type: pearson
+depth_start_iter: 200
+lambda_depth: 0.03
+patch_size: 64
+num_patches: 16
+depth_anneal: true
+anneal_start_frac: 0.4
+anneal_min_factor: 0.05
+lambda_smooth: 0.005
+smooth_gamma: 10.0
+lambda_opacity: 0.002
+lambda_aniso: 0.005
+aniso_max_ratio: 6.0
+reg_start_iter: 800

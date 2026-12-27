@@ -1,0 +1,11 @@
+# A2: Pearson disparity loss + Edge-aware depth smoothness loss
+_base_: base.yaml
+method_name: a2_smooth
+depth_loss_type: pearson
+depth_start_iter: 200
+lambda_depth: 0.03
+patch_size: 64
+num_patches: 16
+depth_anneal: false
+lambda_smooth: 0.005
+smooth_gamma: 10.0

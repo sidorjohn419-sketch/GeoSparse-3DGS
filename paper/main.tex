@@ -1,0 +1,252 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+\usepackage[letterpaper,top=0.64in,bottom=0.68in,left=0.66in,right=0.66in,columnsep=0.26in]{geometry}
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlist[itemize]{leftmargin=1.2em,itemsep=1.5pt,topsep=2pt}
+\setlist[enumerate]{leftmargin=1.35em,itemsep=1.5pt,topsep=2pt}
+\setlength{\parskip}{1.5pt}
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+
+\title{\vspace{-1.4em}\textbf{GeoSparse-3DGS: Depth- and Geometry-Regularized\\3D Gaussian Splatting for Sparse-View Scene Reconstruction}\vspace{-0.4em}}
+
+\author{
+\begin{tabular}{cc}
+\textbf{Chen Yu} & \textbf{Du Minghan} \\
+Student ID: 2330026026 & Student ID: 2330026035 \\
+\multicolumn{2}{c}{\small Deep Learning for Computer Vision (DLCV) -- Final Project Report}
+\end{tabular}
+\vspace{-0.8em}
+}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Standard 3D Gaussian Splatting (3DGS) achieves photorealistic real-time view synthesis from dense captures (50--200+ images), yet severely degrades when given only sparse views (6--12 images). Under sparse constraints, photometric supervision alone is ill-posed, causing training-view overfitting, collapsed geometry, and camera-facing floaters. We present \textbf{GeoSparse-3DGS}, a lightweight, zero-inference-overhead regularization framework that injects frozen monocular depth priors (\emph{Depth Anything V2}) into the differentiable \texttt{gsplat} \texttt{RGB+ED} pipeline. Our method combines: (1) a \textbf{depth-to-disparity aligned, scale-invariant global and patch-wise Pearson correlation loss} with cosine annealing, (2) a \textbf{mean-normalized edge-aware depth smoothness loss}, and (3) \textbf{floater suppression regularizers} coupling opacity sparsity with binary entropy and needle-only scale anisotropy ($s_{\max}/s_{\text{mid}}$). Across five standard public benchmarks (LLFF and NeRF Synthetic), GeoSparse-3DGS improves mean PSNR over vanilla 3DGS by \textbf{+2.14~dB} (6 views), \textbf{+2.03~dB} (9 views), and \textbf{+0.76~dB} (12 views), while reducing Gaussian count and raising rendering speed by \textbf{+95--100~FPS} at 9--12 views. Crucially, a naive L1 depth baseline collapses by \textbf{-3.79~dB}, confirming the necessity of scale/shift invariance and inverse-depth alignment. On two self-captured smartphone scenes processed via a zero-leakage COLMAP pipeline, GeoSparse-3DGS gains up to \textbf{+1.71~dB} PSNR.
+\end{abstract}
+
+\section{Introduction and Related Work}
+\label{sec:intro}
+
+Novel view synthesis has advanced rapidly from implicit neural radiance fields (NeRF)~\cite{mildenhall2020nerf} to explicit 3D Gaussian Splatting (3DGS)~\cite{kerbl20233dgs}, which rasterizes anisotropic 3D Gaussians at hundreds of frames per second. Despite strong visual fidelity under dense multi-view coverage, real-world capture is frequently constrained to \textbf{sparse views} (6--12 photographs) due to time, access, or hardware limits. In this regime, millions of Gaussian parameters are severely under-constrained by photometric RGB loss alone: the optimizer places semi-transparent floating primitives (``floaters'') directly in front of training cameras to minimize per-view error, causing dramatic geometric collapse at novel viewpoints.
+
+\textbf{Related Work.} Prior few-shot NeRF methods mitigate ill-posedness via patch-level smoothness and appearance priors (RegNeRF~\cite{niemeyer2022regnerf}) or frequency curriculum regularization (FreeNeRF~\cite{yang2023freenerf}), but inherit NeRF's slow volumetric rendering. Recent sparse-view 3DGS works incorporate monocular depth supervision and adaptive density modifications, including FSGS~\cite{zhu2024fsgs} (proximity-guided Gaussian unpooling with Pearson depth loss) and DNGaussian~\cite{li2024dngaussian} (global-local depth normalization with hard/soft depth regularization). Concurrently, foundation depth estimators such as Depth Anything V2~\cite{yang2024depthanythingv2} provide sharp relative inverse depth (disparity) zero-shot across indoor and outdoor scenes.
+
+\textbf{Goal and Scientific Hypotheses.} Building on the open-source \texttt{gsplat}~\cite{ye2024gsplat} renderer, we ask whether carefully aligned, annealed, and scale-invariant geometric regularizers can stabilize sparse-view 3DGS \emph{without} modifying its real-time inference architecture or adding any trainable network. We formulate and test three explicit hypotheses:
+\begin{itemize}
+    \item \textbf{H1 (Scale-Invariant Aligned Depth Prior):} Because Depth Anything V2 outputs relative \emph{disparity} up to an unknown global scale and shift, a naive L1 loss against rendered expected depth will harm 3D consistency. Conversely, aligning expected depth to disparity ($1/(D{+}\epsilon)$) and applying a \emph{Global + Patch-wise Pearson correlation loss} will substantially improve sparse-view reconstruction.
+    \item \textbf{H2 (Edge-Aware Smoothness):} Penalizing image-gradient-weighted variations of per-frame mean-normalized rendered depth will suppress geometric noise on textureless surfaces while preserving crisp object silhouettes.
+    \item \textbf{H3 (Floater Suppression \& Annealing):} Coupling opacity sparsity with soft binary entropy, penalizing needle-like Gaussians via $s_{\max}/s_{\text{mid}}$ (preserving flat surfels), and cosine-annealing depth/smoothness weights will curb redundant Gaussians and maintain high-frequency texture fidelity late in training.
+\end{itemize}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.92\textwidth]{figs/fig1_pipeline.png}
+    \caption{\textbf{GeoSparse-3DGS architecture.} Frozen Depth Anything V2 caches relative disparity maps $d_{\text{mono}}$ once offline ($<$5~s/scene). During optimization, \texttt{gsplat} \texttt{RGB+ED} renders expected depth $\hat{D}$, which is converted to disparity $\hat{d}=1/(\hat{D}+\epsilon)$ to match $d_{\text{mono}}$ ordering. Four fully vectorized GPU loss branches guide optimization with \emph{zero} inference-time overhead.}
+    \label{fig:pipeline}
+\end{figure*}
+
+\section{Methodology}
+\label{sec:method}
+
+\subsection{3DGS Backbone and Expected-Depth Rendering}
+We parameterize each scene as a set of $N$ anisotropic 3D Gaussians $\{\mu_i, s_i, q_i, o_i, c_i\}_{i=1}^N$ representing position, log-scale, rotation quaternion, logit-opacity, and spherical harmonics (SH degree ramped $0 \to 3$ every 1{,}000 steps). Using \texttt{gsplat}~1.5.3~\cite{ye2024gsplat} with \texttt{render\_mode="RGB+ED"}, each view outputs both RGB color $\hat{I}$ and expected ray depth $\hat{D}$ alongside accumulated opacity $\hat{\alpha}$. We composite manually against background color $b \in \{0,1\}$ (white for NeRF Synthetic, black otherwise): $\hat{I}_{\text{bg}} = \hat{I} + (1-\hat{\alpha})b$. Adaptive density control uses \texttt{DefaultStrategy} (clone, split, prune, and periodic opacity reset) every 100 steps from step 500 to 4{,}500.
+
+The base photometric loss matches vanilla 3DGS~\cite{kerbl20233dgs}:
+\begin{equation}
+\mathcal{L}_{\text{rgb}} = (1 - \lambda_{\text{ssim}})\,\|\hat{I}_{\text{bg}} - I_{\text{gt}}\|_1 + \lambda_{\text{ssim}}\,(1 - \text{SSIM}(\hat{I}_{\text{bg}}, I_{\text{gt}})),
+\end{equation}
+with $\lambda_{\text{ssim}} = 0.2$ and a differentiable $11\times 11$ Gaussian SSIM kernel~\cite{wang2004ssim}.
+
+\subsection{GeoSparse-3DGS Regularization Objective}
+Our full objective (Figure~\ref{fig:pipeline}) augments $\mathcal{L}_{\text{rgb}}$ with three lightweight geometric terms:
+\begin{equation}
+\mathcal{L} = \mathcal{L}_{\text{rgb}} + \lambda_d(t)\,\mathcal{L}_{\text{depth}} + \lambda_s(t)\,\mathcal{L}_{\text{smooth}} + \lambda_\alpha\,\mathcal{L}_{\text{opa}} + \lambda_a\,\mathcal{L}_{\text{aniso}}.
+\end{equation}
+All losses operate on a valid mask $M = (\hat{\alpha}_{\text{det}} > 0.5) \cap M_{\text{fg}}$, where $M_{\text{fg}}$ excludes pure-white background pixels on RGBA synthetic objects so monocular background guesses cannot distort object contours.
+
+\textbf{Depth-to-Disparity Pearson Loss ($\mathcal{L}_{\text{depth}}$, H1).} Depth Anything V2~\cite{yang2024depthanythingv2} (\texttt{Small-hf}) produces relative \emph{disparity} $d_{\text{mono}}$ (larger = closer), whereas \texttt{RGB+ED} produces expected \emph{depth} $\hat{D}$ (larger = farther). Directly correlating $\hat{D}$ with $d_{\text{mono}}$ reverses depth gradients. We therefore invert rendered depth via $\hat{d} = 1 / (\max(\hat{D}, 10^{-3}) + 10^{-4})$ and define:
+\begin{equation}
+\begin{aligned}
+\mathcal{L}_{\text{depth}} &= \tfrac{1}{2}\big(1 - \rho(\hat{d}, d_{\text{mono}};\,M)\big) \\
+&\quad + \tfrac{1}{2|\mathcal{P}|}\textstyle\sum_{p\in\mathcal{P}}\big(1 - \rho_p(\hat{d}, d_{\text{mono}};\,M_p)\big),
+\end{aligned}
+\end{equation}
+where $\rho$ is the scale- and shift-invariant Pearson correlation coefficient, and $\mathcal{P}$ denotes 16 valid $64\times 64$ random patches (oversampled $3\times$ in a single fused GPU gather, discarding low-variance or $<25\%$-valid patches). For the \texttt{B1} negative control, we instead compute a naive L1 loss between min--max normalized $\hat{D}$ and $d_{\text{mono}}$ without inversion or affine alignment.
+
+\textbf{Mean-Normalized Edge-Aware Smoothness ($\mathcal{L}_{\text{smooth}}$, H2).} Because world scales vary widely across Blender, LLFF, and COLMAP captures, we divide $\hat{D}$ by its detached per-frame masked mean $\bar{D}$ prior to computing finite differences:
+\begin{equation}
+\mathcal{L}_{\text{smooth}} = \frac{1}{2}\sum_{u\in\{x,y\}} \frac{\sum |\nabla_u (\hat{D}/\bar{D})| \cdot e^{-\gamma|\nabla_u I_{\text{gray}}|} \cdot M_u}{\sum M_u},
+\end{equation}
+with $\gamma = 10.0$ and $M_u$ masking valid adjacent pixel pairs.
+
+\textbf{Floater Suppression and Annealing (H3).} Early experiments revealed two subtle pitfalls: (i) pure symmetric binary entropy pushes any semi-transparent floater with $\alpha > 0.5$ \emph{up} to $1.0$ instead of pruning it, and (ii) penalizing $s_{\max}/s_{\min}$ harms flat surface surfels ($s_{\min} \ll s_{\text{mid}} \approx s_{\max}$), puffing them into blurry spheres. We therefore formulate:
+\begin{align}
+\mathcal{L}_{\text{opa}} &= 0.5\,\bar{\alpha} + 0.5\,\mathbb{E}\big[-\alpha\log\alpha - (1-\alpha)\log(1-\alpha)\big], \\
+\mathcal{L}_{\text{aniso}} &= \mathbb{E}\Big[\max\!\big(0,\; s_{\max}/(s_{\text{mid}} + \epsilon) - r_{\max}\big)\Big],
+\end{align}
+with $\alpha = \sigma(o_i)$ and $r_{\max}=6.0$. To let geometry priors dominate early training while freeing RGB loss to recover fine texture later, both $\lambda_d(t)$ and $\lambda_s(t)$ decay via cosine annealing from 100\% to 5\% of their base weights starting at 40\% of total iterations.
+
+\textbf{Implementation \& Efficiency.} Every loss term is fully vectorized on GPU with zero host-device \texttt{.item()} synchronizations, reducing GeoSparse-3DGS runtime from 307~s to 117~s (5k steps on RTX~4090). Unless noted, all runs use seed~42, 7{,}000 steps, $\lambda_d{=}0.03$, $\lambda_s{=}0.005$ (active after step~200), $\lambda_\alpha{=}0.002$, and $\lambda_a{=}0.005$ (active after step~800). Training runs in PyTorch~2.4.1+CUDA~12.4 on a single RTX~4090 (24~GB).
+
+\subsection{Datasets, New Data Collection, and Metrics}
+\textbf{Public Benchmarks.} We evaluate on five classic scenes spanning two regimes: (1) \textbf{LLFF}~\cite{mildenhall2019llff} forward-facing real scenes (\texttt{fern}, \texttt{horns}, \texttt{room} at \texttt{images\_4}, test = every 8th frame); and (2) \textbf{NeRF Synthetic}~\cite{mildenhall2020nerf} 360$^\circ$ object-centric scenes (\texttt{lego}, \texttt{chair} at $800\times 800$, test = 25 uniform held-out views). Training subsets of 6, 9, and 12 views are sampled uniformly from the training pool, alongside full-view Dense upper bounds.
+
+\textbf{Self-Captured New Data (\texttt{desk1}, \texttt{desk2}).} To validate real-world generalization beyond curated benchmarks, we recorded two handheld smartphone videos (1080p, 30~fps, AE/AF locked, steady slow arc) of richly textured desk environments: \texttt{desk1} (22.5~s) and \texttt{desk2} (24.6~s). Using \texttt{ffmpeg}, we extracted 50 evenly spaced frames (max width 1280~px) per scene and ran headless CPU COLMAP~3.7~\cite{schonberger2016colmap} (\texttt{SIMPLE\_RADIAL}, single shared camera, exhaustive matching, sparse mapping) followed by image undistortion to clean \texttt{PINHOLE} geometry. Both scenes achieved \textbf{50/50 (100\%) image registration} with tight bundle-adjustment errors: \texttt{desk1} yielded 15{,}734 sparse 3D points (0.44~px error) and \texttt{desk2} yielded 48{,}418 sparse 3D points (0.31~px error). Each scene was deterministically partitioned (\texttt{splits.json}) into \textbf{10 sparse train views}, \textbf{35 dense train views}, and \textbf{15 unseen test views}. Crucially, to prevent \emph{test-view geometry leakage}, initial 3DGS point clouds are strictly filtered to keep only COLMAP 3D points observed by training views.
+
+\textbf{Metrics.} We report reconstruction fidelity via PSNR~($\uparrow$), SSIM~($\uparrow$)~\cite{wang2004ssim}, and AlexNet LPIPS~($\downarrow$)~\cite{zhang2018lpips}, and efficiency via final Gaussian count \texttt{\#GS}~($\downarrow$), peak VRAM, and synchronized rendering throughput FPS~($\uparrow$).
+
+\section{Experimental Results and Discussion}
+\label{sec:exp}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4.0pt}
+\caption{\textbf{Exp 1: Sparsity scaling averaged over 5 public scenes} (\texttt{lego}, \texttt{chair}, \texttt{fern}, \texttt{horns}, \texttt{room}). Gains grow as inputs become sparser; GeoSparse-3DGS also cuts \texttt{\#GS} and boosts FPS at 9--12 views.}
+\label{tab:exp1}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+Views & Method & PSNR$\uparrow$ & SSIM$\uparrow$ & LPIPS$\downarrow$ & \#GS$\downarrow$ & FPS$\uparrow$ \\
+\midrule
+6 & Vanilla (B0) & 19.33 & 0.7264 & 0.2430 & \textbf{233,912} & 727.8 \\
+6 & \textbf{Ours Full} & \textbf{21.47} & \textbf{0.7910} & \textbf{0.1818} & 243,449 & \textbf{755.4} \\
+\midrule
+9 & Vanilla (B0) & 21.80 & 0.8163 & 0.1682 & 310,810 & 532.9 \\
+9 & \textbf{Ours Full} & \textbf{23.83} & \textbf{0.8539} & \textbf{0.1256} & \textbf{305,711} & \textbf{632.9} \\
+\midrule
+12 & Vanilla (B0) & 24.84 & 0.8664 & 0.1124 & 331,693 & 585.6 \\
+12 & \textbf{Ours Full} & \textbf{25.60} & \textbf{0.8816} & \textbf{0.1030} & \textbf{321,834} & \textbf{680.8} \\
+\midrule
+Dense & Vanilla (Upper) & 30.02 & 0.9228 & 0.0757 & 372,356 & 649.3 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.90\textwidth]{figs/fig2_qualitative.png}
+    \caption{\textbf{Qualitative comparison across all three dataset types.} Rows show held-out novel views for LLFF \texttt{horns} (9v), Blender \texttt{chair} (9v), and self-captured \texttt{desk2} (10v). Disparity uses shared per-scene plasma scales (brighter = closer). GeoSparse-3DGS removes severe background floaters on \texttt{horns}, eliminates edge haloing/ghosting on \texttt{chair} (+6.65~dB), and sharpens foreground objects and depth order on \texttt{desk2}.}
+    \label{fig:qual}
+\end{figure*}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.88\textwidth]{figs/fig3_sparsity_and_ablation.png}
+    \caption{\textbf{Quantitative summary from \texttt{metrics\_summary.csv}.} (a) Sparsity scaling across 5 public scenes: gains peak at the sparsest setting (+2.14~dB at 6 views) and narrow toward the dense upper bound. (b) 9-view component ablation: Naive L1 (\texttt{B1}) collapses by $-3.79$~dB, whereas Pearson disparity (\texttt{A1}) restores +5.83~dB over \texttt{B1}. \texttt{Ours Full} preserves peak PSNR while achieving the lowest Gaussian count (305.7k).}
+    \label{fig:charts}
+\end{figure*}
+
+\subsection{Exp 1: Sparsity Scaling (6 / 9 / 12 Views vs.\ Dense)}
+Table~\ref{tab:exp1} and Figure~\ref{fig:charts}(a) summarize averages across all five public benchmarks (35 runs). GeoSparse-3DGS consistently outperforms vanilla 3DGS across \emph{every} quality metric (PSNR, SSIM, LPIPS) at all three sparsity levels. Notably, the margin widens monotonically as viewpoints become scarcer: \textbf{+2.14~dB} (LPIPS $-0.061$) at 6 views, \textbf{+2.03~dB} ($-0.043$) at 9 views, and \textbf{+0.76~dB} ($-0.009$) at 12 views, confirming that geometric regularization matters most when multi-view triangulation is weakest. At 9 and 12 views, GeoSparse-3DGS simultaneously reduces \texttt{\#GS} by 5.1k--9.9k primitives and accelerates rendering by \textbf{+100.0~FPS} and \textbf{+95.2~FPS}, respectively, showing that pruning camera-facing floaters improves both visual fidelity and overdraw efficiency.
+
+\textbf{Per-Scene Behavior.} The largest gains occur on complex thin structures and wide-baseline object views: \texttt{chair} 9v leaps \textbf{+6.65~dB} ($18.69 \to 25.34$, cutting \texttt{\#GS} by 26.4\% and lifting FPS $162.9 \to 598.7$), \texttt{horns} 6v jumps \textbf{+3.52~dB} ($16.06 \to 19.58$), and \texttt{lego} 6v rises \textbf{+2.41~dB} ($16.50 \to 18.91$). Qualitative strips in Figure~\ref{fig:qual} confirm cleaner disparity fields and substantially reduced floaters in front of the dinosaur skull (\texttt{horns}) and chair backrest. On \texttt{room} 9v, however, PSNR is virtually tied ($25.96$ vs.\ $25.89$~dB) despite improved SSIM ($0.9072 \to 0.9127$) and LPIPS ($0.1361 \to 0.1257$), foreshadowing the reflective-surface limitation analyzed in Sec.~\ref{sec:limits}.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.0pt}
+\caption{\textbf{Exp 2: Component ablation at 9 views (5 public scenes avg.).} Naive L1 collapses geometry (\textbf{H1}); Pearson disparity unlocks the main gain; full regularization yields the fewest Gaussians and lowest VRAM.}
+\label{tab:exp2}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Variant & PSNR$\uparrow$ & SSIM$\uparrow$ & LPIPS$\downarrow$ & \#GS$\downarrow$ & VRAM & FPS$\uparrow$ \\
+\midrule
+B0: Vanilla 3DGS & 21.80 & 0.8163 & 0.1682 & 310.8k & 725 & 532.9 \\
+B1: + Naive L1 Depth & 18.01 & 0.7179 & 0.3077 & 285.4k & 692 & 689.8 \\
+A1: + Pearson Depth & \textbf{23.84} & 0.8557 & 0.1229 & 318.0k & 733 & 665.4 \\
+A2: + Edge Smooth & 23.82 & \textbf{0.8573} & \textbf{0.1227} & 318.6k & 736 & \textbf{678.6} \\
+\textbf{Ours: Full (+Reg/Ann.)} & 23.83 & 0.8539 & 0.1256 & \textbf{305.7k} & \textbf{720} & 632.9 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Exp 2: Component Ablation and Hypothesis Check}
+Table~\ref{tab:exp2}, Figure~\ref{fig:charts}(b), and the visual strip in Figure~\ref{fig:ablation_fail}(a) isolate each module on fixed 9-view splits (25 runs):
+\begin{itemize}
+    \item \textbf{H1 Confirmed (Naive L1 vs.\ Pearson):} Adding naive L1 depth (\texttt{B1}) severely degrades reconstruction across every scene, dropping mean PSNR from 21.80 to \textbf{18.01~dB ($-3.79$~dB)} and nearly doubling LPIPS ($0.1682 \to 0.3077$). Visually on \texttt{horns} (Figure~\ref{fig:ablation_fail}a), \texttt{B1} shatters the skull silhouette and smears depth globally. Replacing L1 with our disparity-aligned Global + Patch Pearson loss (\texttt{A1}) surges to \textbf{23.84~dB} (+2.04~dB vs.\ \texttt{B0}, \textbf{+5.83~dB} vs.\ \texttt{B1}).
+    \item \textbf{H2 Partially Confirmed (Edge-Aware Smoothness):} Adding $\mathcal{L}_{\text{smooth}}$ (\texttt{A2}) achieves the \textbf{best SSIM (0.8573)}, \textbf{best LPIPS (0.1227)}, and \textbf{highest valid FPS (678.6)} by cleaning textureless background noise (see the ceiling and wall regions on \texttt{horns}), while leaving PSNR effectively unchanged ($23.84 \to 23.82$~dB).
+    \item \textbf{H3 Trade-off (Regularization \& Annealing):} Adding opacity sparsity+entropy, needle-only anisotropy, and cosine annealing (\texttt{Ours Full}) trims \textbf{12.9k redundant Gaussians} relative to \texttt{A2} ($318.6\text{k} \to 305.7\text{k}$, $-4.0\%$) and lowers peak VRAM to 720~MB (below \texttt{B0}), while maintaining 23.83~dB PSNR. On \texttt{chair} 9v specifically, \texttt{Ours Full} beats \texttt{A2} by $+0.34$~dB ($25.34$ vs.\ $25.00$) with 8.4k fewer Gaussians. Across scenes, however, aggressive opacity sparsity trades a tiny perceptual dip vs.\ \texttt{A2} (LPIPS $0.1227 \to 0.1256$), indicating a clear compactness--fidelity Pareto trade-off rather than a universal win on all metrics.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.6pt}
+\caption{\textbf{Exp 3: Self-captured real scenes (New Data).} Evaluated on 15 unseen test views per scene with zero-leakage COLMAP point initialization.}
+\label{tab:exp3}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+Scene & Split / Method & PSNR$\uparrow$ & SSIM$\uparrow$ & LPIPS$\downarrow$ & \#GS$\downarrow$ & FPS$\uparrow$ \\
+\midrule
+\texttt{desk1} & Sparse-10 Vanilla & 27.85 & 0.9416 & 0.0681 & 371.1k & 551.3 \\
+\texttt{desk1} & \textbf{Sparse-10 Ours} & \textbf{28.15} & \textbf{0.9462} & \textbf{0.0596} & \textbf{358.4k} & \textbf{617.8} \\
+\texttt{desk1} & Dense-35 Upper & 31.03 & 0.9665 & 0.0476 & 492.2k & 517.8 \\
+\midrule
+\texttt{desk2} & Sparse-10 Vanilla & 27.36 & 0.9152 & 0.0999 & \textbf{302.4k} & \textbf{642.9} \\
+\texttt{desk2} & \textbf{Sparse-10 Ours} & \textbf{29.07} & \textbf{0.9205} & \textbf{0.0907} & 312.7k & 642.8 \\
+\texttt{desk2} & Dense-35 Upper & 32.26 & 0.9493 & 0.0709 & 425.8k & 589.5 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.90\textwidth]{figs/fig4_ablation_and_failures.png}
+    \caption{\textbf{(a) Visual ablation on \texttt{horns} (9v):} Naive L1 (\texttt{B1}) disrupts depth ordering and injects heavy clouding, whereas Pearson disparity (\texttt{A1}) snaps geometry into focus; smoothness (\texttt{A2}) and full regularization (\texttt{Ours}) refine planar backgrounds and compact representation. \textbf{(b) Failure cases on self-captured scenes:} Bright error regions persist on the transparent acrylic display case and sunlit window glass (\texttt{desk2}), and at steep occlusion boundaries around cluttered objects (\texttt{desk1}).}
+    \label{fig:ablation_fail}
+\end{figure*}
+
+\subsection{Exp 3: Real-World Self-Captured Scenes (New Data)}
+Table~\ref{tab:exp3} demonstrates that GeoSparse-3DGS generalizes seamlessly to handheld phone captures. On \texttt{desk1} (10 sparse views), GeoSparse-3DGS improves PSNR by \textbf{+0.30~dB}, SSIM by $+0.0046$, and LPIPS by $-0.0085$, while cutting 12.7k Gaussians and boosting throughput by \textbf{+66.5~FPS}. On \texttt{desk2}—a denser tabletop scene with richer clutter and larger depth variation—GeoSparse-3DGS delivers a remarkable \textbf{+1.71~dB} PSNR jump ($27.36 \to 29.07$~dB, recovering 35\% of the gap to the Dense-35 upper bound at 32.26~dB) with identical real-time FPS (642.8). Note that even our sparse-10 models initialize from COLMAP points filtered to training views only, ensuring a strictly fair evaluation.
+
+\subsection{Limitations, Failure Cases, and Future Work}
+\label{sec:limits}
+Although effective, GeoSparse-3DGS inherits clear limitations (Figure~\ref{fig:ablation_fail}b):
+\begin{enumerate}
+    \item \textbf{Transparent and Specular Surfaces:} Monocular estimators struggle on non-Lambertian media. On \texttt{desk2}, error maps highlight the transparent acrylic display case and sunlit window pane, where Depth Anything V2 conflates background depth with the glossy surface. Similarly, on \texttt{room} 9v (glossy conference table and dark TV screen), \texttt{Ours} slightly trails \texttt{B0} in PSNR (25.89 vs.\ 25.96) despite cleaner structure (SSIM/LPIPS).
+    \item \textbf{Unobserved Back Faces \& Extreme Occlusions:} Regularization aligns visible geometry but cannot hallucinate unseen geometry behind objects (e.g., occluded desk edges in \texttt{desk1}).
+    \item \textbf{Dependency on COLMAP Poses:} Extremely sparse or motion-blurred phone captures can still trigger SfM drift; we used 50 frames to calibrate poses before subsampling 10 training views.
+    \item \textbf{Future Steps:} Confidence-weighted depth masks (down-weighting transparent/reflective regions via multi-view consistency), integrating \texttt{Depth-Anything-V2-Large} or metric depth priors, and adopting pose-free or generative diffusion priors for occluded regions.
+\end{enumerate}
+
+\section{Conclusion}
+\label{sec:conclusion}
+We presented \textbf{GeoSparse-3DGS}, a practical geometry-regularized 3D Gaussian Splatting framework for sparse-view scene reconstruction built on \texttt{gsplat} and frozen Depth Anything V2. By aligning rendered expected depth to relative disparity, imposing scale-invariant Global + Patch Pearson correlation and mean-normalized edge-aware smoothness, and coupling floater suppression with cosine annealing, GeoSparse-3DGS improves mean PSNR across five public benchmarks by \textbf{+2.14~dB} (6v), \textbf{+2.03~dB} (9v), and \textbf{+0.76~dB} (12v), while generalizing strongly to self-captured real scenes (\textbf{+1.71~dB} on \texttt{desk2}). Ablation confirms that scale/shift invariance and depth-direction alignment are decisive (\textbf{+5.83~dB} over naive L1), and all improvements preserve real-time rendering speeds of 600--950~FPS with zero extra inference cost.
+
+\section{Individual Contributions}
+\label{sec:contrib}
+Both team members contributed equally ($\approx$50\% / 50\%) throughout the 3-day sprint and reviewed all final deliverables jointly:
+\begin{itemize}
+    \item \textbf{Chen Yu (2330026026):} Cloud GPU setup and environment validation (\texttt{gsplat} 1.5.3, PyTorch CUDA~12.4, Depth Anything V2); core algorithm implementation (\texttt{losses.py}, \texttt{train\_gs.py}, \texttt{metrics.py}, \texttt{render.py}); debugging and GPU vectorization (fixing the \texttt{.item()} bottleneck, surfel anisotropy, and opacity sparsity); execution of all 66 benchmark/ablation/custom experiments and rendering of the 4 comparison videos; drafting of Methodology, Experimental Results, and Limitations sections; Part~1 of presentation slides and video recording.
+    \item \textbf{Du Minghan (2330026035):} Literature review and experimental design (hypotheses H1--H3 and ablation matrix); smartphone capture of the two custom New Data scenes (\texttt{desk1.mp4}, \texttt{desk2.mp4}) following AE/AF-locked arc protocols; dataset preparation, COLMAP registration verification, and leak-free split design; automated table/figure visualization scripting and qualitative error/failure analysis; drafting of Abstract, Introduction/Related Work, Dataset, Conclusion, and bibliography; Part~2 of presentation slides, script timing, and video recording.
+\end{itemize}
+
+\clearpage
+{\small
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+\end{document}

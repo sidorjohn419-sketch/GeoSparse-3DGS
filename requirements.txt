@@ -1,0 +1,26 @@
+# GeoSparse-3DGS verified dependencies (AutoDL Linux, Python 3.10, CUDA 12.4)
+# Step 1: PyTorch + CUDA 12.4
+#   pip install torch==2.4.1 torchvision==0.19.1 --index-url https://mirror.nju.edu.cn/pytorch/whl/cu124
+# Step 2: gsplat prebuilt wheel (cp310, pt24, cu124)
+#   pip install ninja jaxtyping rich
+#   pip install gsplat==1.5.3+pt24cu124 --index-url https://docs.gsplat.studio/whl/pt24cu124
+
+torch==2.4.1
+torchvision==0.19.1
+gsplat==1.5.3+pt24cu124
+transformers>=4.45,<5
+safetensors
+huggingface-hub>=0.34.0,<1.0
+torchmetrics
+lpips
+opencv-python-headless
+imageio
+imageio-ffmpeg
+pillow
+scipy
+matplotlib
+tqdm
+pyyaml
+plyfile
+tensorboard
+numpy

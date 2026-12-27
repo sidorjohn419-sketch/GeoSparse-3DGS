@@ -1,0 +1,9 @@
+# A1: Scale-invariant Global + Patch-wise Pearson correlation disparity loss
+_base_: base.yaml
+method_name: a1_pearson
+depth_loss_type: pearson
+depth_start_iter: 200
+lambda_depth: 0.03
+patch_size: 64
+num_patches: 16
+depth_anneal: false

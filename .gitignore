@@ -1,0 +1,37 @@
+# Large raw datasets and logs (kept on local disk / cloud data disk)
+data/
+outputs/run_all.log
+outputs/ablation_samples/
+outputs/figures/*.mp4
+outputs/figures/*_smoke_*.png
+hf_cache/
+torch_cache/
+
+# Checkpoints & 3D exports
+*.pt
+*.pth
+*.ply
+*.mp4
+
+# LaTeX build artifacts (keep final GeoSparse_3DGS_Report.pdf!)
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.fls
+paper/*.fdb_latexmk
+paper/main.pdf
+
+# Python / IDE / OS
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

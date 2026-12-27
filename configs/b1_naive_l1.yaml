@@ -1,0 +1,6 @@
+# B1: Naive L1 depth loss ignoring scale & shift ambiguity (expected to hurt 3D consistency)
+_base_: base.yaml
+method_name: b1_naive_l1
+depth_loss_type: naive_l1
+lambda_depth: 0.1
+depth_anneal: false

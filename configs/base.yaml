@@ -1,0 +1,52 @@
+# Base shared configuration for all GeoSparse-3DGS experiments.
+# Child configs specify `_base_: base.yaml` and override only relevant fields.
+
+method_name: base
+seed: 42
+max_steps: 7000
+sh_degree: 3
+sh_increase_interval: 1000
+
+# Learning rates (following gsplat / 3DGS standard ratios)
+means_lr: 0.00016
+means_lr_final: 0.0000016
+scales_lr: 0.005
+quats_lr: 0.001
+opacities_lr: 0.05
+sh0_lr: 0.0025
+shN_lr: 0.000125
+
+# Photometric loss
+ssim_weight: 0.2
+
+# DefaultStrategy adaptive density control
+refine_start_iter: 500
+refine_stop_iter: 4500
+refine_every: 100
+reset_every: 1500
+grow_grad2d: 0.0002
+grow_scale3d: 0.01
+prune_opa: 0.005
+prune_scale3d: 0.1
+absgrad: false
+
+# Evaluation checkpoints
+eval_steps: [3500, 7000]
+
+# Depth & geometry regularizers (disabled in base / vanilla)
+depth_loss_type: none       # none | naive_l1 | pearson
+lambda_depth: 0.0
+depth_start_iter: 0
+depth_anneal: false
+anneal_start_frac: 0.5
+anneal_min_factor: 0.1
+patch_size: 64
+num_patches: 16
+
+lambda_smooth: 0.0
+smooth_gamma: 10.0
+
+lambda_opacity: 0.0
+lambda_aniso: 0.0
+aniso_max_ratio: 10.0
+reg_start_iter: 1000

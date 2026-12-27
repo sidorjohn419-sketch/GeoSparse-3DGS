@@ -1,0 +1,6 @@
+# Ensure shell scripts always use Unix LF line endings across Windows/Linux
+*.sh text eol=lf
+*.py text eol=lf
+*.yaml text eol=lf
+*.tex text eol=lf
+*.bib text eol=lf
