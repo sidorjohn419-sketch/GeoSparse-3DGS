@@ -163,10 +163,10 @@ def main():
     )
     set_notes(s6, (
         "Notes\n"
-        "Du Minghan   2:05–2:28\n"
+        "Du Minghan   2:05–2:29\n"
         "Thanks, Chen Yu. First, let's look at the five public scenes. Higher PSNR means a sharper match to "
-        "the real view. Our model won in fourteen of fifteen tests, gaining over two dB at six views. "
-        "Even without the chair, the other scenes still improved."
+        "the real view. Our model won in fourteen of fifteen tests, gaining 2.14 dB at six views and 2.03 dB "
+        "at nine views. Even without the chair, the other four scenes still gained 0.87 dB."
     ))
 
     # =========================================================================
@@ -216,10 +216,10 @@ def main():
     )
     set_notes(s7, (
         "Notes\n"
-        "Du Minghan   2:28–2:54\n"
-        "Next, we tested each part of our method at nine views. Look at the horns on the right. A simple L1 "
-        "loss actually makes the scene much worse, blurring the skull. Aligning the depth with Pearson fixes "
-        "this right away. Our full model keeps that quality with fewer Gaussians."
+        "Du Minghan   2:29–2:55\n"
+        "Next, we tested each part of our method at nine views. Look at the horns on the right. A naive L1 "
+        "depth loss drops PSNR by 3.79 dB, blurring the skull. Aligning depth with Pearson jumps back by "
+        "5.83 dB. Our full model keeps that accuracy with four percent fewer Gaussians."
     ))
 
     # =========================================================================
@@ -270,10 +270,10 @@ def main():
     )
     set_notes(s8, (
         "Notes\n"
-        "Du Minghan   2:54–3:16\n"
-        "Now let's look at the two phone videos Chen Yu introduced. With just ten training views, both scenes "
-        "improved. On the computer desk, the depth map becomes much cleaner. On the display shelf, we gain "
-        "one point seven dB, getting much closer to the dense result."
+        "Du Minghan   2:55–3:17\n"
+        "Now let's look at the two phone videos Chen Yu introduced. With ten training views, both scenes "
+        "improved. On the computer desk, PSNR rose by 0.30 dB with a much cleaner depth map. On the display "
+        "shelf, we gained 1.71 dB, closing 35 percent of the gap to dense views."
     ))
 
     # =========================================================================
@@ -322,10 +322,10 @@ def main():
     )
     set_notes(s9_orig, (
         "Notes\n"
-        "Du Minghan   3:36–3:56\n"
+        "Du Minghan   3:37–3:57\n"
         "Of course, our method still has limits. In the error maps, the clear plastic case and the hidden "
-        "desk edge still show mistakes. The room scene also had a tiny drop in PSNR. Next, we can trust "
-        "the depth less whenever different views disagree."
+        "desk edge still show mistakes. The room scene also had a tiny 0.07 dB dip in PSNR. Next, we can "
+        "trust the depth less whenever different views disagree."
     ))
 
     # =========================================================================
@@ -427,10 +427,10 @@ def main():
 
     set_notes(s10_orig, (
         "Notes\n"
-        "Du Minghan   3:56–4:15\n"
-        "So, do depth cues help with sparse views? Yes. Across five public scenes and two real phone videos, "
-        "our method clearly beats standard 3DGS. Even better, we only use depth during training, so rendering "
-        "stays fast with no extra network. Thank you."
+        "Du Minghan   3:57–4:17\n"
+        "So, do depth cues help with sparse views? Yes. We gain up to 2.14 dB on public scenes and 1.71 dB "
+        "on real phone video. Because depth is only used during training, rendering stays fast at over 630 FPS "
+        "with no extra network. Thank you."
     ))
 
     # =========================================================================
@@ -519,10 +519,10 @@ def main():
 
     set_notes(s_demo, (
         "Notes\n"
-        "Du Minghan   3:16–3:36\n"
+        "Du Minghan   3:17–3:37\n"
         "Here you can see the scenes in motion, with standard 3DGS on the left and our model on the right. "
-        "On the horns, those bright floating patches behind the skull disappear. On the display shelf, "
-        "the moving view stays clean and sharp."
+        "On the horns, we gain 2.23 dB and the bright floating patches behind the skull disappear. On the "
+        "display shelf, the moving view stays sharp at over 640 FPS."
     ))
 
     # Reorder the newly added demo slide (currently index 10) right after Slide 8 (index 7 -> new index 8)

@@ -1,10 +1,10 @@
-# GeoSparse-3DGS — 4:15 English Presentation Script (11-Slide Minimalist Deck)
+# GeoSparse-3DGS — 4:17 English Presentation Script (11-Slide Minimalist Deck)
 
 - **Deck**: `slides/GeoSparse_3DGS_Presentation_Final.pptx` (11 slides, Option A)
-- **Target Duration**: **4 minutes 15 seconds** (strictly under the 5:00 hard cap, ~45 s buffer)
+- **Target Duration**: **4 minutes 17 seconds** (strictly under the 5:00 hard cap, ~43 s buffer)
 - **Speaker Split & Pacing (Balanced ~50 / 50)**:
   - **Chen Yu (`2330026026`)**: Slides 1–5 (`0:00 – 2:05`, 237 words, ~114 wpm) — *Introduction, Problem, Method, Data & Protocol*
-  - **Du Minghan (`2330026035`)**: Slides 6–11 (`2:05 – 4:15`, 268 words, ~124 wpm) — *Benchmarks, Ablation, Smartphone Capture, Live Motion Demo, Limitations & Summary*
+  - **Du Minghan (`2330026035`)**: Slides 6–11 (`2:05 – 4:17`, 294 words, ~134 wpm) — *Benchmarks, Ablation, Smartphone Capture, Live Motion Demo, Limitations & Summary*
 
 ---
 
@@ -27,26 +27,26 @@
 
 ---
 
-## Part 2 — Du Minghan (`2330026035`, Slides 6–11 | `2:05 – 4:15`)
+## Part 2 — Du Minghan (`2330026035`, Slides 6–11 | `2:05 – 4:17`)
 
-### Slide 6 — PSNR rose in 14 of 15 comparisons (`2:05 – 2:28`)
-> Thanks, Chen Yu. First, let's look at the five public scenes. Higher PSNR means a sharper match to the real view. Our model won in fourteen of fifteen tests, gaining over two dB at six views. Even without the chair, the other scenes still improved.
+### Slide 6 — PSNR rose in 14 of 15 comparisons (`2:05 – 2:29`)
+> Thanks, Chen Yu. First, let's look at the five public scenes. Higher PSNR means a sharper match to the real view. Our model won in fourteen of fifteen tests, gaining 2.14 dB at six views and 2.03 dB at nine views. Even without the chair, the other four scenes still gained 0.87 dB.
 
-### Slide 7 — Aligned Pearson drives +5.83 dB over Naive L1 (`2:28 – 2:54`)
-> Next, we tested each part of our method at nine views. Look at the horns on the right. A simple L1 loss actually makes the scene much worse, blurring the skull. Aligning the depth with Pearson fixes this right away. Our full model keeps that quality with fewer Gaussians.
+### Slide 7 — Aligned Pearson drives +5.83 dB over Naive L1 (`2:29 – 2:55`)
+> Next, we tested each part of our method at nine views. Look at the horns on the right. A naive L1 depth loss drops PSNR by 3.79 dB, blurring the skull. Aligning depth with Pearson jumps back by 5.83 dB. Our full model keeps that accuracy with four percent fewer Gaussians.
 
-### Slide 8 — Both phone scenes improved with ten views (`2:54 – 3:16`)
-> Now let's look at the two phone videos Chen Yu introduced. With just ten training views, both scenes improved. On the computer desk, the depth map becomes much cleaner. On the display shelf, we gain one point seven dB, getting much closer to the dense result.
+### Slide 8 — Both phone scenes improved with ten views (`2:55 – 3:17`)
+> Now let's look at the two phone videos Chen Yu introduced. With ten training views, both scenes improved. On the computer desk, PSNR rose by 0.30 dB with a much cleaner depth map. On the display shelf, we gained 1.71 dB, closing 35 percent of the gap to dense views.
 
-### Slide 9 — Novel views in motion: Standard vs. GeoSparse [LIVE DEMO] (`3:16 – 3:36`)
+### Slide 9 — Novel views in motion: Standard vs. GeoSparse [LIVE DEMO] (`3:17 – 3:37`)
 *(Both 4-second looping videos play side by side)*
-> Here you can see the scenes in motion, with standard 3DGS on the left and our model on the right. On the horns, those bright floating patches behind the skull disappear. On the display shelf, the moving view stays clean and sharp.
+> Here you can see the scenes in motion, with standard 3DGS on the left and our model on the right. On the horns, we gain 2.23 dB and the bright floating patches behind the skull disappear. On the display shelf, the moving view stays sharp at over 640 FPS.
 
-### Slide 10 — Where monocular priors still struggle (`3:36 – 3:56`)
-> Of course, our method still has limits. In the error maps, the clear plastic case and the hidden desk edge still show mistakes. The room scene also had a tiny drop in PSNR. Next, we can trust the depth less whenever different views disagree.
+### Slide 10 — Where monocular priors still struggle (`3:37 – 3:57`)
+> Of course, our method still has limits. In the error maps, the clear plastic case and the hidden desk edge still show mistakes. The room scene also had a tiny 0.07 dB dip in PSNR. Next, we can trust the depth less whenever different views disagree.
 
-### Slide 11 — Depth regularization fixes sparse-view 3DGS (`3:56 – 4:15`)
-> So, do depth cues help with sparse views? Yes. Across five public scenes and two real phone videos, our method clearly beats standard 3DGS. Even better, we only use depth during training, so rendering stays fast with no extra network. Thank you.
+### Slide 11 — Depth regularization fixes sparse-view 3DGS (`3:57 – 4:17`)
+> So, do depth cues help with sparse views? Yes. We gain up to 2.14 dB on public scenes and 1.71 dB on real phone video. Because depth is only used during training, rendering stays fast at over 630 FPS with no extra network. Thank you.
 
 ---
 
