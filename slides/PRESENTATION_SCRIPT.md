@@ -1,10 +1,10 @@
-# GeoSparse-3DGS — 4:18 English Presentation Script (11-Slide Minimalist Deck)
+# GeoSparse-3DGS — 4:15 English Presentation Script (11-Slide Minimalist Deck)
 
 - **Deck**: `slides/GeoSparse_3DGS_Presentation_Final.pptx` (11 slides, Option A)
-- **Target Duration**: **4 minutes 18 seconds** (strictly under the 5:00 hard cap, ~42 s buffer)
+- **Target Duration**: **4 minutes 15 seconds** (strictly under the 5:00 hard cap, ~45 s buffer)
 - **Speaker Split & Pacing (Balanced ~50 / 50)**:
-  - **Chen Yu (`2330026026`)**: Slides 1–5 (`0:00 – 2:05`, 234 words, ~112 wpm) — *Introduction, Problem, Method, Data & Protocol*
-  - **Du Minghan (`2330026035`)**: Slides 6–11 (`2:05 – 4:18`, 285 words, ~129 wpm) — *Benchmarks, Ablation, Smartphone Capture, Live Motion Demo, Limitations & Summary*
+  - **Chen Yu (`2330026026`)**: Slides 1–5 (`0:00 – 2:05`, 237 words, ~114 wpm) — *Introduction, Problem, Method, Data & Protocol*
+  - **Du Minghan (`2330026035`)**: Slides 6–11 (`2:05 – 4:15`, 268 words, ~124 wpm) — *Benchmarks, Ablation, Smartphone Capture, Live Motion Demo, Limitations & Summary*
 
 ---
 
@@ -27,26 +27,26 @@
 
 ---
 
-## Part 2 — Du Minghan (`2330026035`, Slides 6–11 | `2:05 – 4:18`)
+## Part 2 — Du Minghan (`2330026035`, Slides 6–11 | `2:05 – 4:15`)
 
-### Slide 6 — PSNR rose in 14 of 15 comparisons (`2:05 – 2:29`)
-> Thanks, Chen Yu. Starting with the five public scenes, GeoSparse improves PSNR, our image accuracy score, in 14 of 15 comparisons. It also improves SSIM and LPIPS in all 15. Gains peak at +2.14 dB for six views. Even without Chair, the other four scenes still average +0.87 dB at nine views.
+### Slide 6 — PSNR rose in 14 of 15 comparisons (`2:05 – 2:28`)
+> Thanks, Chen Yu. First, let's look at the five public scenes. Higher PSNR means a sharper match to the real view. Our model won in fourteen of fifteen tests, gaining over two dB at six views. Even without the chair, the other scenes still improved.
 
-### Slide 7 — Aligned Pearson drives +5.83 dB over Naive L1 (`2:29 – 2:56`)
-> Next, our nine-view ablation tests the three design choices Chen Yu described. Naive L1 collapses PSNR by 3.79 dB. On Horns, inverted depth blurs the background into the skull. Switching to aligned Pearson recovers +5.83 dB. Edge-aware smoothness gives the best perceptual scores, while stray-Gaussian penalties and annealing cut nearly thirteen thousand Gaussians at the lowest memory.
+### Slide 7 — Aligned Pearson drives +5.83 dB over Naive L1 (`2:28 – 2:54`)
+> Next, we tested each part of our method at nine views. Look at the horns on the right. A simple L1 loss actually makes the scene much worse, blurring the skull. Aligning the depth with Pearson fixes this right away. Our full model keeps that quality with fewer Gaussians.
 
-### Slide 8 — Both phone scenes improved with ten views (`2:56 – 3:18`)
-> Turning to the two phone videos Chen Yu just set up, both scenes improve on every metric with ten training views. On the computer desk, PSNR gains 0.30 dB while cutting 12.7 thousand floaters. On the display shelf, GeoSparse gains +1.71 dB, closing 35 percent of the gap to a dense capture.
+### Slide 8 — Both phone scenes improved with ten views (`2:54 – 3:16`)
+> Now let's look at the two phone videos Chen Yu introduced. With just ten training views, both scenes improved. On the computer desk, the depth map becomes much cleaner. On the display shelf, we gain one point seven dB, getting much closer to the dense result.
 
-### Slide 9 — Novel views in motion: Standard vs. GeoSparse [LIVE DEMO] (`3:18 – 3:38`)
+### Slide 9 — Novel views in motion: Standard vs. GeoSparse [LIVE DEMO] (`3:16 – 3:36`)
 *(Both 4-second looping videos play side by side)*
-> Here are novel views in motion: standard 3DGS on the left, labeled Vanilla, and GeoSparse on the right, with RGB above disparity. On Horns, bright floating patches behind the skull vanish as the camera moves. On the display shelf, geometry stays crisp at over 640 FPS.
+> Here you can see the scenes in motion, with standard 3DGS on the left and our model on the right. On the horns, those bright floating patches behind the skull disappear. On the display shelf, the moving view stays clean and sharp.
 
-### Slide 10 — Where monocular priors still struggle (`3:38 – 3:59`)
-> We also see clear failure modes. Monocular depth struggles with the transparent acrylic case on the shelf and unseen desk-edge occlusions. Room at nine views was our only slight PSNR dip, though SSIM and LPIPS still improved. Next, we plan multi-view confidence masks, 2DGS surfels, and metric priors.
+### Slide 10 — Where monocular priors still struggle (`3:36 – 3:56`)
+> Of course, our method still has limits. In the error maps, the clear plastic case and the hidden desk edge still show mistakes. The room scene also had a tiny drop in PSNR. Next, we can trust the depth less whenever different views disagree.
 
-### Slide 11 — Depth regularization fixes sparse-view 3DGS (`3:59 – 4:18`)
-> To answer our opening question: yes. Aligned depth cues give GeoSparse-3DGS up to +2.14 dB at six views, +5.83 dB over Naive L1, and +1.71 dB on real phone video. It renders at 633 to 755 FPS on one RTX 4090, with zero extra inference network. Thank you.
+### Slide 11 — Depth regularization fixes sparse-view 3DGS (`3:56 – 4:15`)
+> So, do depth cues help with sparse views? Yes. Across five public scenes and two real phone videos, our method clearly beats standard 3DGS. Even better, we only use depth during training, so rendering stays fast with no extra network. Thank you.
 
 ---
 
