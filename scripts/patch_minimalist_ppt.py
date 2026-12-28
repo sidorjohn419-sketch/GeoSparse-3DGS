@@ -232,11 +232,10 @@ def main():
     )
     set_notes(s6, (
         "Notes\n"
-        "Du Minghan   2:05–2:30\n"
-        "Thanks, Chen Yu. Across the five public benchmarks, GeoSparse improves PSNR in 14 of 15 settings "
-        "and beats standard 3DGS on SSIM and LPIPS in all 15 runs. Gains peak at six views with +2.14 dB "
-        "and nine views with +2.03 dB, while nine- and twelve-view models also use fewer Gaussians and render "
-        "95 to 100 FPS faster. Even excluding Chair's +6.65 dB jump, the other four scenes still average +0.87 dB at nine views."
+        "Du Minghan   2:05–2:29\n"
+        "Thanks, Chen Yu. Starting with the five public scenes, GeoSparse improves PSNR—our image accuracy "
+        "score—in 14 of 15 comparisons, and improves SSIM and LPIPS in all 15. Gains peak at +2.14 dB for "
+        "six views. Even without Chair, the other four scenes still average +0.87 dB at nine views."
     ))
 
     # =========================================================================
@@ -273,26 +272,24 @@ def main():
     lbl_aligned.width = Inches(3.25)
     set_single_para(lbl_aligned, "Aligned Pearson · 22.71 dB (+2.39)", size_pt=13.5, bold=True, color=C_PURPLE)
 
-    # Hypothesis check summary (H1-H3)
-    set_single_para(s7.shapes[7], "HYPOTHESIS CHECK (H1–H3)", size_pt=14.5, bold=True, color=C_PURPLE)
+    # Ablation summary aligned directly with the 3 design choices Chen Yu introduced on Slides 3-4
+    set_single_para(s7.shapes[7], "WHAT EACH COMPONENT CONTRIBUTES", size_pt=14.5, bold=True, color=C_PURPLE)
     s7.shapes[8].top = Inches(6.08)
     s7.shapes[8].height = Inches(1.25)
     set_single_para(
         s7.shapes[8],
-        "H1 (aligned Pearson) drives the +5.83 dB recovery over Naive L1. H2 (edge-aware smoothness) "
-        "yields the best SSIM and LPIPS. H3 (floater suppression + cosine annealing) matches peak PSNR "
-        "while saving 12,852 Gaussians (−4%) with the lowest VRAM (720 MB).",
-        size_pt=16.0, bold=False, color=C_INK
+        "Aligned Pearson drives the +5.83 dB recovery over Naive L1. Edge-aware smoothness yields the "
+        "best SSIM and LPIPS. Stray-Gaussian penalties + late-training annealing match peak PSNR while "
+        "saving 12,852 Gaussians (−4%) at the lowest VRAM (720 MB).",
+        size_pt=15.8, bold=False, color=C_INK
     )
     set_notes(s7, (
         "Notes\n"
-        "Du Minghan   2:30–2:58\n"
-        "Our nine-view ablation validates all three hypotheses. Simply matching expected depth to monocular "
-        "disparity with Naive L1 collapses PSNR by 3.79 dB — on Horns on the right, it drops to 16.00 dB as "
-        "inverted depth blurs the background into the skull. Switching to aligned global-plus-patch Pearson "
-        "recovers +5.83 dB immediately. Adding edge-aware smoothness gives the best SSIM and LPIPS, and our "
-        "full model with floater suppression and cosine annealing keeps peak PSNR while cutting 12,852 Gaussians "
-        "and achieving the lowest memory at 720 MB."
+        "Du Minghan   2:29–2:56\n"
+        "Next, our nine-view ablation tests the three design choices Chen Yu described. Naive L1 collapses "
+        "PSNR by 3.79 dB—on Horns, inverted depth blurs the background into the skull. Switching to aligned "
+        "Pearson recovers +5.83 dB. Edge-aware smoothness gives the best perceptual scores, while stray-Gaussian "
+        "penalties and annealing cut 12,852 Gaussians at the lowest memory."
     ))
 
     # =========================================================================
@@ -343,11 +340,10 @@ def main():
     )
     set_notes(s8, (
         "Notes\n"
-        "Du Minghan   2:58–3:20\n"
-        "On our two handheld smartphone captures with only ten training views and zero test-view point leakage, "
-        "both scenes improve on every metric. On the computer desk, PSNR increases by 0.30 dB while LPIPS drops "
-        "by 12.5 percent, cutting 12.7 thousand floaters and speeding up rendering by 66 FPS. On the cluttered "
-        "display shelf, GeoSparse gains +1.71 dB, recovering 35 percent of the gap toward a 35-view dense capture."
+        "Du Minghan   2:56–3:18\n"
+        "Turning to the two phone videos Chen Yu just set up, both scenes improve on every metric with ten "
+        "training views. On the computer desk, PSNR gains 0.30 dB while cutting 12.7 thousand floaters. "
+        "On the display shelf, GeoSparse gains +1.71 dB, closing 35 percent of the gap to 35 dense views."
     ))
 
     # =========================================================================
@@ -396,11 +392,10 @@ def main():
     )
     set_notes(s9_orig, (
         "Notes\n"
-        "Du Minghan   3:40–4:00\n"
-        "We also see clear failure modes. Monocular depth struggles with the transparent acrylic case on the shelf "
-        "and cannot hallucinate occluded desk edges unseen in training. Room at nine views was our only slight PSNR "
-        "dip on specular surfaces, though SSIM and LPIPS still improved. Next, we plan multi-view confidence "
-        "masking, 2DGS planar surfels, and metric or generative priors for occlusions."
+        "Du Minghan   3:38–3:59\n"
+        "We also see clear failure modes. Monocular depth struggles with the transparent acrylic case on the "
+        "shelf and unseen desk-edge occlusions. Room at nine views was our only slight PSNR dip, though SSIM "
+        "and LPIPS still improved. Next, we plan multi-view confidence masks, 2DGS surfels, and metric priors."
     ))
 
     # =========================================================================
@@ -502,10 +497,10 @@ def main():
 
     set_notes(s10_orig, (
         "Notes\n"
-        "Du Minghan   4:00–4:17\n"
-        "In summary, GeoSparse-3DGS brings up to +2.14 dB at six views, +5.83 dB over naive L1 depth, "
-        "and +1.71 dB on real phone video — all with zero extra inference network, rendering at 633 to 755 FPS "
-        "on an RTX 4090. All code and results are available on our GitHub repository. Thank you for listening."
+        "Du Minghan   3:59–4:18\n"
+        "To answer our opening question: yes—aligned depth cues give GeoSparse-3DGS up to +2.14 dB at six "
+        "views, +5.83 dB over Naive L1, and +1.71 dB on real phone video, rendering at 633 to 755 FPS with "
+        "zero extra inference network. Thank you."
     ))
 
     # =========================================================================
@@ -520,15 +515,15 @@ def main():
     bg.fill.solid()
     bg.fill.fore_color.rgb = C_DARK_BG
 
-    # Title & Subtitle matching Slide 4 & Slide 8 pixel-for-pixel
+    # Title & Subtitle matching Slide 4 & Slide 8 pixel-for-pixel (consistent Standard + disparity terms)
     add_textbox(
         s_demo, left=0.62, top=0.44, width=12.12, height=0.65,
-        text="Novel views in motion: Vanilla vs. GeoSparse",
+        text="Novel views in motion: Standard vs. GeoSparse",
         size_pt=32.5, color=C_WHITE, bold=True
     )
     add_textbox(
         s_demo, left=0.65, top=1.12, width=12.06, height=0.55,
-        text="Side-by-side RGB (top) and inverse depth (bottom) along smooth novel trajectories",
+        text="Side-by-side RGB (top) and disparity (bottom) along smooth novel trajectories",
         size_pt=18.0, color=C_SUB_DARK, bold=False
     )
 
@@ -594,11 +589,10 @@ def main():
 
     set_notes(s_demo, (
         "Notes\n"
-        "Du Minghan   3:20–3:40\n"
-        "Here you can see novel viewpoints in motion: Vanilla 3DGS on the left, GeoSparse on the right, "
-        "with RGB on top and inverse depth below. On Horns, the bright floating artifacts behind the skull "
-        "completely disappear as the camera orbits. On our phone-captured display shelf, geometry stays crisp "
-        "and stable at over 640 FPS — with zero depth network running at inference time."
+        "Du Minghan   3:18–3:38\n"
+        "Here are novel views in motion: standard 3DGS on the left—labeled Vanilla—and GeoSparse on the "
+        "right, with RGB above disparity. On Horns, bright floating patches behind the skull vanish as the "
+        "camera moves. On the display shelf, geometry stays crisp at over 640 FPS."
     ))
 
     # Reorder the newly added demo slide (currently index 10) right after Slide 8 (index 7 -> new index 8)
