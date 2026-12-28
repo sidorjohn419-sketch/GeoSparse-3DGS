@@ -30,23 +30,23 @@
 ## Part 2 — Du Minghan (`2330026035`, Slides 6–11 | `2:05 – 4:18`)
 
 ### Slide 6 — PSNR rose in 14 of 15 comparisons (`2:05 – 2:29`)
-> Thanks, Chen Yu. Starting with the five public scenes, GeoSparse improves PSNR—our image accuracy score—in 14 of 15 comparisons, and improves SSIM and LPIPS in all 15. Gains peak at +2.14 dB for six views. Even without Chair, the other four scenes still average +0.87 dB at nine views.
+> Thanks, Chen Yu. Starting with the five public scenes, GeoSparse improves PSNR, our image accuracy score, in 14 of 15 comparisons. It also improves SSIM and LPIPS in all 15. Gains peak at +2.14 dB for six views. Even without Chair, the other four scenes still average +0.87 dB at nine views.
 
 ### Slide 7 — Aligned Pearson drives +5.83 dB over Naive L1 (`2:29 – 2:56`)
-> Next, our nine-view ablation tests the three design choices Chen Yu described. Naive L1 collapses PSNR by 3.79 dB—on Horns, inverted depth blurs the background into the skull. Switching to aligned Pearson recovers +5.83 dB. Edge-aware smoothness gives the best perceptual scores, while stray-Gaussian penalties and annealing cut 12,852 Gaussians at the lowest memory.
+> Next, our nine-view ablation tests the three design choices Chen Yu described. Naive L1 collapses PSNR by 3.79 dB. On Horns, inverted depth blurs the background into the skull. Switching to aligned Pearson recovers +5.83 dB. Edge-aware smoothness gives the best perceptual scores, while stray-Gaussian penalties and annealing cut nearly thirteen thousand Gaussians at the lowest memory.
 
 ### Slide 8 — Both phone scenes improved with ten views (`2:56 – 3:18`)
-> Turning to the two phone videos Chen Yu just set up, both scenes improve on every metric with ten training views. On the computer desk, PSNR gains 0.30 dB while cutting 12.7 thousand floaters. On the display shelf, GeoSparse gains +1.71 dB, closing 35 percent of the gap to 35 dense views.
+> Turning to the two phone videos Chen Yu just set up, both scenes improve on every metric with ten training views. On the computer desk, PSNR gains 0.30 dB while cutting 12.7 thousand floaters. On the display shelf, GeoSparse gains +1.71 dB, closing 35 percent of the gap to a dense capture.
 
 ### Slide 9 — Novel views in motion: Standard vs. GeoSparse [LIVE DEMO] (`3:18 – 3:38`)
-*(Both 4-second looping videos auto-play side by side)*
-> Here are novel views in motion: standard 3DGS on the left—labeled Vanilla—and GeoSparse on the right, with RGB above disparity. On Horns, bright floating patches behind the skull vanish as the camera moves. On the display shelf, geometry stays crisp at over 640 FPS.
+*(Both 4-second looping videos play side by side)*
+> Here are novel views in motion: standard 3DGS on the left, labeled Vanilla, and GeoSparse on the right, with RGB above disparity. On Horns, bright floating patches behind the skull vanish as the camera moves. On the display shelf, geometry stays crisp at over 640 FPS.
 
 ### Slide 10 — Where monocular priors still struggle (`3:38 – 3:59`)
 > We also see clear failure modes. Monocular depth struggles with the transparent acrylic case on the shelf and unseen desk-edge occlusions. Room at nine views was our only slight PSNR dip, though SSIM and LPIPS still improved. Next, we plan multi-view confidence masks, 2DGS surfels, and metric priors.
 
 ### Slide 11 — Depth regularization fixes sparse-view 3DGS (`3:59 – 4:18`)
-> To answer our opening question: yes—aligned depth cues give GeoSparse-3DGS up to +2.14 dB at six views, +5.83 dB over Naive L1, and +1.71 dB on real phone video, rendering at 633 to 755 FPS with zero extra inference network. Thank you.
+> To answer our opening question: yes. Aligned depth cues give GeoSparse-3DGS up to +2.14 dB at six views, +5.83 dB over Naive L1, and +1.71 dB on real phone video. It renders at 633 to 755 FPS on one RTX 4090, with zero extra inference network. Thank you.
 
 ---
 
