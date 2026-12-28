@@ -77,7 +77,6 @@ GeoSparse-3DGS/
 │   ├── tables/                     # Generated Markdown & LaTeX tables
 │   ├── custom_splits/              # desk1_splits.json & desk2_splits.json
 │   └── figures/                    # Static comparison strips (MP4s excluded from Git)
-├── CAPTURE_GUIDE.md                # Smartphone capture checklist
 └── requirements.txt                # Verified AutoDL/GPUShare Python 3.10 + CUDA 12.4 stack
 ```
 
