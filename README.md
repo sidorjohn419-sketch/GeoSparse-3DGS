@@ -4,7 +4,7 @@
 
 > **DLCV Final Project (Option 1)**  
 > **Authors:** Chen Yu (`2330026026`) & Du Minghan (`2330026035`)  
-> **Deliverables:** [5-Page CVPR Report (PDF)](paper/GeoSparse_3DGS_Report.pdf) · [10-Slide Presentation (PPTX)](slides/GeoSparse_3DGS_Presentation.pptx) · [4:15 Dual-Speaker Script](slides/PRESENTATION_SCRIPT.md) · [Metrics CSV](outputs/metrics_summary.csv)
+> **Deliverables:** [5-Page CVPR Report (PDF)](paper/GeoSparse_3DGS_Report.pdf) · [11-Slide Presentation (PPTX)](slides/GeoSparse_3DGS_Presentation_Final.pptx) · [4:17 Dual-Speaker Script](slides/PRESENTATION_SCRIPT.md) · [Metrics CSV](outputs/metrics_summary.csv)
 
 ---
 
@@ -18,7 +18,7 @@
 | 9 | Vanilla 3DGS (`B0`) | 21.80 | 0.8163 | 0.1682 | 310,810 | 532.9 | — |
 | 9 | **GeoSparse-3DGS (`Ours`)** | **23.83** | **0.8539** | **0.1256** | **305,711** | **632.9** | **+2.03 dB** |
 | 12 | Vanilla 3DGS (`B0`) | 24.84 | 0.8664 | 0.1124 | 331,693 | 585.6 | — |
-| 12 | **GeoSparse-3DGS (`Ours`)** | **25.60** | **0.8816** | **0.1030** | **321,834** | **680.8** | **+0.76 dB** |
+| 12 | **GeoSparse-3DGS (`Ours`)** | **25.60** | **0.8816** | **0.1030** | **321,834** | **680.8** | **+0.75 dB** |
 | Dense | Vanilla 3DGS (Upper Bound) | 30.02 | 0.9228 | 0.0757 | 372,356 | 649.3 | — |
 
 ### Exp 2: 9-View Component Ablation (5 Public Scenes Avg.)
@@ -62,15 +62,16 @@ GeoSparse-3DGS/
 │   ├── run_all_experiments.sh      # Resumable Exp 1 + Exp 2 + Exp 3 batch runner
 │   ├── make_figures_and_tables.py  # Auto-exports CSV, LaTeX/MD tables, 4-col comparisons
 │   ├── build_paper_assets.py       # Generates the 4 CVPR figures in paper/figs/
-│   └── build_slides.py             # Generates the 10-slide editable PPTX presentation
+│   ├── build_slides.py             # Generates the initial 10-slide PPTX draft
+│   └── patch_minimalist_ppt.py     # Builds the final 11-slide minimalist PPTX with embedded demos
 ├── paper/
 │   ├── main.tex                    # CVPR 2-column LaTeX source (strict 5-page body + refs)
-│   ├── references.bib              # 12 BibTeX citations
+│   ├── references.bib              # 19 BibTeX citations
 │   ├── figs/                       # Architecture, qualitative, quantitative & failure figures
 │   └── GeoSparse_3DGS_Report.pdf   # Compiled final report PDF
 ├── slides/
-│   ├── GeoSparse_3DGS_Presentation.pptx
-│   └── PRESENTATION_SCRIPT.md      # 4:15 balanced dual-speaker script (2:08 / 2:07)
+│   ├── GeoSparse_3DGS_Presentation_Final.pptx  # Final 11-slide minimalist deck (with 2 embedded MP4 demos)
+│   └── PRESENTATION_SCRIPT.md      # 4:17 balanced dual-speaker script (2:05 / 2:12)
 ├── outputs/
 │   ├── metrics_summary.csv         # All 70 logged runs (smoke + exp1/2/3)
 │   ├── tables/                     # Generated Markdown & LaTeX tables
@@ -119,10 +120,10 @@ The 4 high-resolution side-by-side comparison videos (`~116 MB` total, ignored b
 - `video_desk1_sparse10.mp4` (24.2 MB)
 - `video_desk2_sparse10.mp4` (27.8 MB)
 
-Share them with teammates via cloud drive or attach them directly to Slide 8 in `slides/GeoSparse_3DGS_Presentation.pptx` before recording the 4–4.5 min presentation video.
+Share them with teammates via cloud drive, or play `video_horns_v9.mp4` and `video_desk2_sparse10.mp4` directly from Slide 9 of `slides/GeoSparse_3DGS_Presentation_Final.pptx` (already embedded with looping autoplay) when recording the 4:17 presentation video.
 
 ---
 
 ## Authors & Contributions
-- **Chen Yu (`2330026026`)**: Cloud GPU env, core `gsplat` + regularized losses implementation, GPU vectorization, 66 experiment runs & video rendering, Report (Methodology/Experiments/Limitations), Slides 1–5.
-- **Du Minghan (`2330026035`)**: Literature review & H1–H3 design, smartphone New Data capture & COLMAP preprocessing/splits, automated plotting/table scripts & failure analysis, Report (Abstract/Intro/Data/Conclusion/Refs), Slides 6–10 & script timing.
+- **Du Minghan (`2330026035`)**: Problem formulation & model design, cloud GPU setup, core `gsplat` + regularized losses implementation, GPU vectorization, 66 experiment runs, Report (Methodology/Experiments), Slides 6–11 & Part 2 narration.
+- **Chen Yu (`2330026026`)**: Literature review & H1–H3/ablation design, smartphone New Data capture (`desk1` / Computer desk, `desk2` / Display shelf) & COLMAP verification/splits, evaluation pipeline & figures/tables/video rendering, Report (Abstract/Intro/Data/Limitations/Conclusion/Refs), Slides 1–5 & Part 1 narration.

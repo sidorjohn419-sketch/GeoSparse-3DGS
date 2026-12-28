@@ -23,6 +23,11 @@ paper/*.toc
 paper/*.fls
 paper/*.fdb_latexmk
 paper/main.pdf
+paper/report_plain_text.txt
+
+# Local slide backups / temp poster frames
+slides/original_10slide_backup.pptx
+slides/_posters_tmp/
 
 # Python / IDE / OS
 __pycache__/

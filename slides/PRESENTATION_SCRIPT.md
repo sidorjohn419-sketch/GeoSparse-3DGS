@@ -1,53 +1,56 @@
-# GeoSparse-3DGS — 4:15 Balanced Dual-Speaker Presentation Script
+# GeoSparse-3DGS — 4:17 English Presentation Script (11-Slide Minimalist Deck)
 
-- **Target duration:** **4 min 15 sec** (strictly within course requirement **4:00–4:30**, hard cap **< 5:00**)
-- **Speaker balance:**
-  - **Chen Yu (2330026026):** `0:00 – 2:08` (**2:08**, Slides 1–5, ~290 words)
-  - **Du Minghan (2330026035):** `2:08 – 4:15` (**2:07**, Slides 6–10, ~290 words)
-- **Speaking pace:** ~135 words/min (clear, unhurried academic tone)
-
----
-
-## Part 1 — Chen Yu (`0:00 – 2:08`)
-
-### Slide 1 — Title Slide (`0:00 – 0:18`)
-Hello everyone! I am Chen Yu, and together with my teammate Du Minghan, we present **GeoSparse-3DGS**: depth- and geometry-regularized 3D Gaussian Splatting for sparse-view scene reconstruction. In short, our method improves 6-view PSNR by **+2.14 dB** while preserving real-time rendering speeds of over 600 frames per second.
-
-### Slide 2 — Motivation & Scientific Hypotheses (`0:18 – 0:50`)
-Standard 3D Gaussian Splatting delivers photorealistic synthesis from 50 to 200 images, but when only 6 to 12 views are available, RGB photometric loss alone is severely under-constrained. The optimizer creates semi-transparent floating artifacts—or floaters—right in front of training cameras. Prior few-shot NeRF methods fix this slowly, while sparse 3DGS works add extra heuristics. We investigate whether carefully aligned, annealed regularizers can stabilize `gsplat` with **zero extra inference cost**, through three hypotheses: **H1**, scale-invariant aligned Pearson depth correlation outperforms naive L1; **H2**, mean-normalized edge-aware smoothness cleans textureless surfaces; and **H3**, floater suppression with annealing cuts redundant Gaussians while preserving detail.
-
-### Slide 3 — Method Overview (`0:50 – 1:18`)
-Here is our pipeline. First, a frozen **Depth Anything V2 Small** model caches relative disparity maps once offline in under 5 seconds per scene. During training, `gsplat` renders both RGB and expected ray depth via `RGB+ED` mode. Here is a **critical ordering fix**: Depth Anything V2 outputs relative *disparity*, where closer objects are larger, whereas `RGB+ED` outputs expected *depth*, where farther objects are larger. We invert rendered depth via one over D plus epsilon before applying four fully vectorized GPU losses.
-
-### Slide 4 — Core Regularizers & Engineering Fixes (`1:18 – 1:44`)
-Our objective adds three geometric terms. First, a **global plus 16-patch Pearson disparity loss** invariant to unknown scale and shift. Second, a **mean-normalized edge-aware smoothness loss** that behaves consistently across Blender, LLFF, and COLMAP scales. Third, **floater suppression**: we combine L1 opacity sparsity with binary entropy—preventing weak floaters above 0.5 from locking to 1—and penalize only needle-like ratios `s_max / s_mid` to preserve flat surfels. Cosine annealing decays depth and smoothness weights from 100% down to 5%, and GPU vectorization cut training time by **2.6 times**, from 307 to 117 seconds.
-
-### Slide 5 — Datasets & Self-Captured New Data (`1:44 – 2:08`)
-We evaluate on five standard public scenes—LLFF `fern`, `horns`, `room`, and NeRF Synthetic `lego`, `chair`—plus **two self-captured smartphone scenes**, `desk1` and `desk2`. After extracting 50 frames per video and running headless COLMAP, both achieved **50 out of 50 registered images** under 0.44 pixels error. Crucially, our sparse-10 initialization filters out 3D points unseen by training frames to prevent test-view leakage. In total, we ran **66 experiments** on a single RTX 4090. Now I'll hand over to Minghan for the results!
+- **Deck**: `slides/GeoSparse_3DGS_Presentation_Final.pptx` (11 slides, Option A)
+- **Target Duration**: **4 minutes 17 seconds** (strictly under the 5:00 hard cap, ~43 s buffer)
+- **Speaker Split (Balanced ~50 / 50)**:
+  - **Chen Yu (`2330026026`)**: Slides 1–5 (`0:00 – 2:05`, ~2 min 05 s) — *Introduction, Problem, Method, Data & Protocol*
+  - **Du Minghan (`2330026035`)**: Slides 6–11 (`2:05 – 4:17`, ~2 min 12 s) — *Benchmarks, Ablation, Smartphone Capture, Live Motion Demo, Limitations & Summary*
 
 ---
 
-## Part 2 — Du Minghan (`2:08 – 4:15`)
+## Part 1 — Chen Yu (`2330026026`, Slides 1–5 | `0:00 – 2:05`)
 
-### Slide 6 — Exp 1: Sparsity Scaling (`2:08 – 2:38`)
-Thanks, Chen Yu! Looking at Experiment 1 averaged across all five public scenes, GeoSparse-3DGS beats vanilla 3DGS on **every single quality metric** at 6, 9, and 12 views. Even better, the margin widens monotonically as inputs grow sparser: **+2.14 dB** at 6 views, **+2.03 dB** at 9 views, and **+0.76 dB** at 12 views. At 9 and 12 views, pruning floaters also cuts redundant Gaussians and boosts throughput by **+95 to +100 FPS**. Highlights include **+6.65 dB** on `chair` 9-view and **+3.52 dB** on `horns` 6-view.
+### Slide 1 — GeoSparse-3DGS (`0:00 – 0:16`)
+> Hello, I'm Chen Yu. Du Minghan and I built GeoSparse-3DGS. We wanted to learn whether depth cues could help us reconstruct a scene from just a few training photos.
 
-### Slide 7 — Exp 2: 9-View Component Ablation (`2:38 – 3:06`)
-Experiment 2 isolates each hypothesis at 9 views. Look at **B1, Naive L1 depth**: ignoring scale, shift, and depth ordering causes a **-3.79 dB collapse**, down to 18.01 dB—you can literally see the dinosaur skull shatter on `horns`. Switching to our aligned Pearson loss in **A1** restores **+5.83 dB** over B1. Adding edge-aware smoothness (**A2**) achieves the best SSIM and LPIPS by smoothing flat walls. Finally, **Ours Full** keeps peak PSNR while removing **12.9 thousand Gaussians** and lowering VRAM below the baseline.
+### Slide 2 — What happens when the camera moves? (`0:16 – 0:43`)
+> Look at the green strip along the top of this chair. Standard Gaussian splatting leaves a blur around the left corner. With so few views, several different shapes can explain the same training images. Our model uses a depth estimate from each photo to narrow down those possibilities.
 
-### Slide 8 — Qualitative Results & Self-Captured New Data (`3:06 – 3:34`)
-*[Cue: optionally play 4–6 seconds silently of `video_horns_v9.mp4` or `video_desk2_sparse10.mp4` while speaking]*  
-Visually, GeoSparse-3DGS removes heavy background floaters on `horns`, eliminates ghosting on `chair`, and sharpens disparity edges across our real-world captures. Quantitatively on our new data, `desk1` improves by **+0.30 dB** while gaining **+66.5 FPS**, and the cluttered `desk2` scene jumps **+1.71 dB**—from 27.36 to 29.07 dB, recovering **35% of the gap** to the dense 35-view upper bound.
+### Slide 3 — How we align depth with disparity (`0:43 – 1:10`)
+> The front of the table is closer than the TV. Our renderer gives the table a smaller depth value, but Depth Anything gives it a larger disparity value. We invert the rendered depth so the two maps agree on which object is closer. Pearson correlation then lets us compare them without knowing precise distances.
 
-### Slide 9 — Limitations, Failure Cases & Future Work (`3:34 – 3:56`)
-To be transparent about limitations: first, frozen monocular priors struggle on **transparent and specular surfaces**—notice the bright error hotspots on the acrylic display case and sunlit window in `desk2`, and why glossy surfaces on `room` 9-view tie PSNR at 25.89 versus 25.96 dB. Second, regularization cannot hallucinate **unobserved back faces**. Third, blurred phone captures can cause **COLMAP drift**. Future work includes confidence-weighted depth masking, stronger metric depth backbones, and generative priors for occluded regions.
+### Slide 4 — How depth guides the reconstruction (`1:10 – 1:36`)
+> The bright yellow patches behind the skull suggest that parts of the background are too close. We compare depth across the whole image and in small patches. We also smooth flat surfaces while preserving edges and penalize thin, stray Gaussians. Late in training, we relax the depth constraints so fine details can emerge.
 
-### Slide 10 — Conclusion & Contributions (`3:56 – 4:15`)
-In summary, GeoSparse-3DGS delivers strong, consistent sparse-view gains—up to **+2.14 dB** on public benchmarks and **+1.71 dB** on self-captured phone data—with real-time **600 to 950 FPS** and zero extra inference cost. Both teammates contributed equally across code, experiments, new data, report, and slides. All code, configs, tables, and our 5-page CVPR report are on GitHub. Thank you for watching!
+### Slide 5 — Five public scenes and two phone videos (`1:36 – 2:05`)
+> We used five public scenes and filmed two more on a phone. For each video, COLMAP estimated the camera poses and point cloud from all fifty frames. We kept points visible in training views. Both methods used ten images for color supervision and the same fifteen for testing. Minghan will show what changed.
 
 ---
 
-## Recording Checklist
-- Embed `outputs/figures/video_horns_v9.mp4` and/or `video_desk2_sparse10.mp4` onto Slide 8 in PowerPoint (Trim to 4s loop, auto-play muted while Du Minghan narrates).
-- Do one dry run with a stopwatch — aim for **4:10–4:25**, never exceed **5:00**.
-- Export slides as PDF (`slides/GeoSparse_3DGS_Presentation.pdf`) alongside the video for submission!
+## Part 2 — Du Minghan (`2330026035`, Slides 6–11 | `2:05 – 4:17`)
+
+### Slide 6 — PSNR rose in 14 of 15 comparisons (`2:05 – 2:30`)
+> Thanks, Chen Yu. Across the five public benchmarks, GeoSparse improves PSNR in 14 of 15 settings and beats standard 3DGS on SSIM and LPIPS in all 15 runs. Gains peak at six views with +2.14 dB and nine views with +2.03 dB, while nine- and twelve-view models also use fewer Gaussians and render 95 to 100 FPS faster. Even excluding Chair's +6.65 dB jump, the other four scenes still average +0.87 dB at nine views.
+
+### Slide 7 — Aligned Pearson drives +5.83 dB over Naive L1 (`2:30 – 2:58`)
+> Our nine-view ablation validates all three hypotheses. Simply matching expected depth to monocular disparity with Naive L1 collapses PSNR by 3.79 dB — on Horns on the right, it drops to 16.00 dB as inverted depth blurs the background into the skull. Switching to aligned global-plus-patch Pearson recovers +5.83 dB immediately. Adding edge-aware smoothness gives the best SSIM and LPIPS, and our full model with floater suppression and cosine annealing keeps peak PSNR while cutting 12,852 Gaussians and achieving the lowest memory at 720 MB.
+
+### Slide 8 — Both phone scenes improved with ten views (`2:58 – 3:20`)
+> On our two handheld smartphone captures with only ten training views and zero test-view point leakage, both scenes improve on every metric. On the computer desk, PSNR increases by 0.30 dB while LPIPS drops by 12.5 percent, cutting 12.7 thousand floaters and speeding up rendering by 66 FPS. On the cluttered display shelf, GeoSparse gains +1.71 dB, recovering 35 percent of the gap toward a 35-view dense capture.
+
+### Slide 9 — Novel views in motion: Vanilla vs. GeoSparse [LIVE DEMO] (`3:20 – 3:40`)
+*(Both 4-second looping videos auto-play side by side)*
+> Here you can see novel viewpoints in motion: Vanilla 3DGS on the left, GeoSparse on the right, with RGB on top and inverse depth below. On Horns, the bright floating artifacts behind the skull completely disappear as the camera orbits. On our phone-captured display shelf, geometry stays crisp and stable at over 640 FPS — with zero depth network running at inference time.
+
+### Slide 10 — Where monocular priors still struggle (`3:40 – 4:00`)
+> We also see clear failure modes. Monocular depth struggles with the transparent acrylic case on the shelf and cannot hallucinate occluded desk edges unseen in training. Room at nine views was our only slight PSNR dip on specular surfaces, though SSIM and LPIPS still improved. Next, we plan multi-view confidence masking, 2DGS planar surfels, and metric or generative priors for occlusions.
+
+### Slide 11 — Depth regularization fixes sparse-view 3DGS (`4:00 – 4:17`)
+> In summary, GeoSparse-3DGS brings up to +2.14 dB at six views, +5.83 dB over naive L1 depth, and +1.71 dB on real phone video — all with zero extra inference network, rendering at 633 to 755 FPS on an RTX 4090. All code and results are available on our GitHub repository. Thank you for listening.
+
+---
+
+## Recording & Playback Checklist
+1. Open `slides/GeoSparse_3DGS_Presentation_Final.pptx` in Microsoft PowerPoint and enter **Slide Show** mode once on **Slide 9** to confirm both looping videos start automatically (if PowerPoint asks to enable media or update playback, click **Playback → Start: Automatically + Loop until Stopped + Volume: Mute** for both videos).
+2. Record screen + mic at 1080p 30fps (OBS / PowerPoint Record / Zoom) with clear handoff at `2:05` between Slide 5 and Slide 6.
+3. Verify final video duration is **4:00 – 4:40** (strictly ≤ 5:00).

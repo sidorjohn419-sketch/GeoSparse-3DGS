@@ -208,7 +208,7 @@ def build_fig3_sparsity_and_ablation() -> None:
     ax1.plot(xs, van_psnr, marker="o", linewidth=2.3, markersize=7, color="#64748B", label="Vanilla 3DGS (B0)")
     ax1.plot(xs[:3], our_psnr, marker="s", linewidth=2.6, markersize=7.5, color="#0D9488", label="GeoSparse-3DGS (Ours)")
     for i, (vp, op) in enumerate(zip(van_psnr[:3], our_psnr)):
-        gain = round(op, 2) - round(vp, 2)
+        gain = op - vp
         ax1.annotate(f"+{gain:.2f} dB", (i, op), textcoords="offset points", xytext=(0, 9),
                      ha="center", fontsize=8.3, fontweight="bold", color="#0F766E")
         ax1.annotate(f"{vp:.2f}", (i, vp), textcoords="offset points", xytext=(0, -14),
